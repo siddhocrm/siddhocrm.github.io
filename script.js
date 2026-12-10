@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let marketYearly = modules * 15000;
     if (includeAccounting) marketYearly += 60000;
 
-    let siddhoYearly = 299 + (15 * 12);
+    let siddhoYearly = 499 + (29 * 12);
     if (includeAccounting) siddhoYearly += (799 * 12);
 
     const savingsYearly = marketYearly - siddhoYearly;
@@ -114,6 +114,178 @@ document.addEventListener('DOMContentLoaded', () => {
     updateCalculator();
   }
 
+  // =============================================
+  // Project Estimator
+  // =============================================
+  const estimateServiceSelect = document.getElementById('estimate-service');
+  const estimateFeatureOptions = document.getElementById('estimate-feature-options');
+  const estimateTotal = document.getElementById('estimate-total');
+  const estimateRecurring = document.getElementById('estimate-recurring');
+  const estimateSummary = document.getElementById('estimate-summary');
+  const estimateRequestButton = document.getElementById('estimator-request-quote');
+  const projectEstimateInput = document.getElementById('project-estimate');
+
+  const projectServices = {
+    billing: {
+      name: 'Billing software',
+      contactValue: 'Billing',
+      setup: 499,
+      monthly: 29,
+      features: [
+        { name: 'Custom business reports', price: 3000 },
+        { name: 'Additional branch setup', price: 7500 }
+      ]
+    },
+    accounting: {
+      name: 'Accounting & GST',
+      contactValue: 'Accounting',
+      setup: 499,
+      monthly: 828,
+      note: 'Monthly total includes the ₹29 software plan and ₹799 accounting service.',
+      features: [
+        { name: 'Historical ledger review', price: 5000 },
+        { name: 'Additional business entity setup', price: 7500 }
+      ]
+    },
+    ecommerce: {
+      name: 'E-commerce store',
+      contactValue: 'Ecommerce',
+      setup: 14999,
+      features: [
+        { name: 'Payment gateway integration', price: 5000 },
+        { name: 'Courier or delivery integration', price: 4000 },
+        { name: 'Coupons and loyalty features', price: 3000 }
+      ]
+    },
+    'web-app': {
+      name: 'Full-stack web app',
+      contactValue: 'Full-stack web app',
+      setup: 29999,
+      features: [
+        { name: 'User accounts and role permissions', price: 4000 },
+        { name: 'Admin dashboard', price: 5000 },
+        { name: 'Payment integration', price: 5000 },
+        { name: 'External API integration', price: 4000 },
+        { name: 'Custom reports and analytics', price: 3000 }
+      ]
+    },
+    backend: {
+      name: 'Backend & API development',
+      contactValue: 'Backend/API development',
+      setup: 14999,
+      features: [
+        { name: 'Authentication and role permissions', price: 4000 },
+        { name: 'Third-party API integrations', price: 5000 },
+        { name: 'Audit trail and event logging', price: 4000 }
+      ]
+    },
+    'mobile-app': {
+      name: 'Android mobile app',
+      contactValue: 'Mobile app development',
+      setup: 24999,
+      features: [
+        { name: 'Backend/API integration', price: 6000 },
+        { name: 'Push notifications', price: 4000 },
+        { name: 'Payment integration', price: 5000 }
+      ]
+    },
+    'custom-software': {
+      name: 'Custom business software',
+      contactValue: 'Custom business software',
+      setup: 19999,
+      features: [
+        { name: 'User roles and permissions', price: 4000 },
+        { name: 'Custom reports', price: 3000 },
+        { name: 'Multi-branch workflows', price: 7500 },
+        { name: 'Third-party integrations', price: 5000 }
+      ]
+    }
+  };
+
+  const formatINR = (amount) => `₹${amount.toLocaleString('en-IN')}`;
+  let currentEstimate = '';
+  let lastEstimateService = '';
+
+  const updateProjectEstimate = () => {
+    if (!estimateServiceSelect || !estimateFeatureOptions) return;
+    const service = projectServices[estimateServiceSelect.value];
+    if (!service) return;
+
+    const selectedFeatureNames = estimateServiceSelect.value === lastEstimateService
+      ? new Set(Array.from(
+        estimateFeatureOptions.querySelectorAll('input:checked')
+      ).map((feature) => feature.value))
+      : new Set();
+    estimateFeatureOptions.replaceChildren();
+    service.features.forEach((feature) => {
+      const label = document.createElement('label');
+      label.className = 'estimate-feature-option';
+
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+      checkbox.name = 'estimate-feature';
+      checkbox.value = feature.name;
+      checkbox.dataset.price = String(feature.price);
+      checkbox.checked = selectedFeatureNames.has(feature.name);
+      checkbox.addEventListener('change', updateProjectEstimate);
+
+      const description = document.createElement('span');
+      description.append(document.createTextNode(feature.name));
+      const priceNote = document.createElement('small');
+      priceNote.textContent = `Indicative add-on: ${formatINR(feature.price)} one-time`;
+      description.append(priceNote);
+      label.append(checkbox, description);
+      estimateFeatureOptions.append(label);
+    });
+    lastEstimateService = estimateServiceSelect.value;
+
+    const selectedFeatures = Array.from(
+      estimateFeatureOptions.querySelectorAll('input:checked')
+    );
+    const extraCost = selectedFeatures.reduce(
+      (total, feature) => total + Number(feature.dataset.price),
+      0
+    );
+    const estimate = service.setup + extraCost;
+    const featureNames = selectedFeatures.map((feature) => feature.value);
+    const estimateText = service.monthly
+      ? `${formatINR(estimate)} setup`
+      : `${formatINR(estimate)}+ one-time estimate`;
+
+    estimateTotal.textContent = estimateText;
+    estimateRecurring.textContent = service.monthly
+      ? `${formatINR(service.monthly)} / month`
+      : 'One-time development estimate';
+    estimateSummary.textContent = service.note ||
+      (featureNames.length
+        ? `Includes: ${featureNames.join(', ')}.`
+        : 'Starting estimate; select optional features to adjust the estimate.');
+    currentEstimate = `${service.name}: ${estimateText}` +
+      (service.monthly ? ` + ${formatINR(service.monthly)}/month` : '') +
+      (featureNames.length ? `; features: ${featureNames.join(', ')}` : '');
+  };
+
+  if (estimateServiceSelect && estimateFeatureOptions) {
+    const requestedService = new URLSearchParams(window.location.search).get('service');
+    if (requestedService && projectServices[requestedService]) {
+      estimateServiceSelect.value = requestedService;
+    }
+    estimateServiceSelect.addEventListener('change', updateProjectEstimate);
+    updateProjectEstimate();
+  }
+
+  if (estimateRequestButton && estimateServiceSelect && projectEstimateInput) {
+    estimateRequestButton.addEventListener('click', () => {
+      const service = projectServices[estimateServiceSelect.value];
+      const serviceCheckbox = Array.from(
+        document.querySelectorAll('input[name="service"]')
+      ).find((checkbox) => checkbox.value === service.contactValue);
+      if (serviceCheckbox) serviceCheckbox.checked = true;
+      projectEstimateInput.value = currentEstimate;
+      document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
 
   // =============================================
   // Lead Form → Google Sheets
@@ -123,6 +295,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const leadForm = document.getElementById('lead-form');
   const formStatus = document.getElementById('form-status');
+  const appointmentDateInput = document.getElementById('appointment-date');
+  const appointmentTimeInput = document.getElementById('appointment-time');
+  if (appointmentDateInput) {
+    appointmentDateInput.min = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Kolkata',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(new Date());
+  }
 
   // Helper: show styled status message
   function showStatus(type, html) {
@@ -169,6 +351,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const selectedServices = Array.from(
         document.querySelectorAll('input[name="service"]:checked')
       ).map(cb => cb.value);
+      const appointmentDate = appointmentDateInput ? appointmentDateInput.value : '';
+      const appointmentTime = appointmentTimeInput ? appointmentTimeInput.value : '';
+      const estimateDetails = projectEstimateInput ? projectEstimateInput.value.trim() : '';
 
       // ---- Validation ----
       if (!name) {
@@ -182,6 +367,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('phone').focus();
         return;
       }
+      if (Boolean(appointmentDate) !== Boolean(appointmentTime)) {
+        showStatus('error', 'Please select both a preferred date and time, or leave both blank.');
+        (appointmentDate ? appointmentTimeInput : appointmentDateInput).focus();
+        return;
+      }
 
       // ---- Build payload and send ----
       const now = new Date();
@@ -192,12 +382,21 @@ document.addEventListener('DOMContentLoaded', () => {
         hour: '2-digit', minute: '2-digit', hour12: true
       });
       
+      const appointmentDetails = appointmentDate
+        ? `Preferred consultation: ${appointmentDate}, ${appointmentTime} IST (pending confirmation)`
+        : '';
+      const serviceDetails = [
+        selectedServices.length > 0 ? selectedServices.join(', ') : 'Not specified',
+        estimateDetails,
+        appointmentDetails
+      ].filter(Boolean).join(' | ');
+
       const payload = {
         timestamp: dateStr + ' ' + timeStr,
         name: name,
         phone: cleanPhone,
         business: business || 'Not specified',
-        services: selectedServices.length > 0 ? selectedServices.join(', ') : 'Not specified'
+        services: serviceDetails
       };
 
       sendToGoogleSheets(payload);
@@ -205,7 +404,9 @@ document.addEventListener('DOMContentLoaded', () => {
       // ---- Show success confirmation ----
       showStatus('success',
         '<i class="fa-solid fa-circle-check"></i>&nbsp; Thank you, <strong>' +
-        name + '</strong>! Your request has been received. Our team will call you back shortly. \uD83D\uDCCA'
+        name + '</strong>! ' + (appointmentDate
+          ? 'Your preferred consultation time has been requested, not confirmed. Our team will contact you to confirm.'
+          : 'Your request has been received. Our team will call you back shortly.') + ' \uD83D\uDCCA'
       );
 
       // Reset form after brief delay
@@ -240,17 +441,29 @@ document.addEventListener('DOMContentLoaded', () => {
   // =============================================
   const themeToggleBtn = document.getElementById('theme-toggle');
   const body = document.body;
+  const themeLogos = document.querySelectorAll('[data-light-logo][data-dark-logo]');
 
-  // Load saved preference
+  const applyTheme = (theme) => {
+    const isLight = theme === 'light';
+    body.classList.toggle('light-theme', isLight);
+    body.classList.toggle('dark-theme', !isLight);
+    themeLogos.forEach((logo) => {
+      logo.src = isLight ? logo.dataset.lightLogo : logo.dataset.darkLogo;
+    });
+    if (themeToggleBtn) {
+      themeToggleBtn.setAttribute('aria-pressed', String(!isLight));
+      themeToggleBtn.setAttribute('aria-label', isLight ? 'Switch to dark mode' : 'Switch to light mode');
+      themeToggleBtn.title = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+    }
+  };
+
   const savedTheme = localStorage.getItem('siddho-theme');
-  if (savedTheme === 'light') {
-    body.classList.add('light-theme');
-  }
-
+  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
   if (themeToggleBtn) {
     themeToggleBtn.addEventListener('click', () => {
-      const isLight = body.classList.toggle('light-theme');
-      localStorage.setItem('siddho-theme', isLight ? 'light' : 'dark');
+      const nextTheme = body.classList.contains('light-theme') ? 'dark' : 'light';
+      applyTheme(nextTheme);
+      localStorage.setItem('siddho-theme', nextTheme);
     });
   }
 
