@@ -64,13 +64,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // =============================================
-  // ROI Calculator
+  // ROI Calculator (50% Savings vs Market)
   // =============================================
   const softwareSlider = document.getElementById('software-count');
   const moduleDisplay = document.getElementById('module-display');
   const accountingToggle = document.getElementById('accounting-toggle');
   const toggleStatus = document.getElementById('toggle-status');
   const accFeeLine = document.getElementById('acc-fee-line');
+  const setupFeeDisplay = document.getElementById('setup-fee-display');
   const marketCostDisplay = document.getElementById('market-cost-display');
   const siddhoCostDisplay = document.getElementById('siddho-cost-display');
   const savingsDisplay = document.getElementById('savings-display');
@@ -78,30 +79,35 @@ document.addEventListener('DOMContentLoaded', () => {
   const updateCalculator = () => {
     if (!softwareSlider || !accountingToggle) return;
 
-    const modules = parseInt(softwareSlider.value, 10);
-    moduleDisplay.textContent = modules;
+    const counters = parseInt(softwareSlider.value, 10);
+    moduleDisplay.textContent = counters;
 
-    const includeAccounting = accountingToggle.checked;
-    accFeeLine.style.display = includeAccounting ? 'flex' : 'none';
+    const includeShopInABox = accountingToggle.checked;
+    accFeeLine.style.display = includeShopInABox ? 'flex' : 'none';
+    if (setupFeeDisplay) {
+      setupFeeDisplay.textContent = includeShopInABox ? '₹999' : '₹499';
+    }
 
     if (toggleStatus) {
-      if (includeAccounting) {
-        toggleStatus.textContent = 'ENABLED (+\u20b9799/mo)';
+      if (includeShopInABox) {
+        toggleStatus.textContent = 'ENABLED (₹599/mo)';
         toggleStatus.className = 'toggle-status-badge badge-on';
       } else {
-        toggleStatus.textContent = 'DISABLED';
+        toggleStatus.textContent = 'STARTER ONLY (₹999/yr)';
         toggleStatus.className = 'toggle-status-badge badge-off';
       }
     }
 
-    let marketYearly = modules * 15000;
-    if (includeAccounting) marketYearly += 60000;
+    const extraCounters = Math.max(0, counters - 1);
+    let marketYearly = 4500 + (extraCounters * 4000);
+    if (includeShopInABox) marketYearly += 13500; // Local accountant (~₹1,125/mo avg)
 
-    let siddhoYearly = 499 + (29 * 12);
-    if (includeAccounting) siddhoYearly += (799 * 12);
+    let siddhoYearly = includeShopInABox
+      ? (999 + (599 * 12) + (extraCounters * 2999))
+      : (499 + 999 + (extraCounters * 2999));
 
-    const savingsYearly = marketYearly - siddhoYearly;
-    const formatINR = (val) => '\u20b9' + val.toLocaleString('en-IN') + ' / yr';
+    const savingsYearly = Math.max(0, marketYearly - siddhoYearly);
+    const formatINR = (val) => '₹' + val.toLocaleString('en-IN') + ' / yr';
 
     marketCostDisplay.textContent = formatINR(marketYearly);
     siddhoCostDisplay.textContent = formatINR(siddhoYearly);
@@ -348,9 +354,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const phone = document.getElementById('phone').value.trim();
       const business = document.getElementById('business').value.trim();
 
-      const selectedServices = Array.from(
-        document.querySelectorAll('input[name="service"]:checked')
-      ).map(cb => cb.value);
+      const contactPlanEl = document.getElementById('contact-plan');
+      const selectedServices = contactPlanEl
+        ? [contactPlanEl.value]
+        : Array.from(document.querySelectorAll('input[name="service"]:checked')).map(cb => cb.value);
       const appointmentDate = appointmentDateInput ? appointmentDateInput.value : '';
       const appointmentTime = appointmentTimeInput ? appointmentTimeInput.value : '';
       const estimateDetails = projectEstimateInput ? projectEstimateInput.value.trim() : '';
@@ -419,6 +426,113 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }, 5000);
       }, 1500);
+    });
+  }
+
+
+  // =============================================
+  // Lead-Capture Modal & Pre-filled WhatsApp Links
+  // =============================================
+  const leadModal = document.getElementById('lead-modal');
+  const leadModalClose = document.getElementById('lead-modal-close');
+  const modalPlanSelect = document.getElementById('modal-plan');
+  const modalWaBtn = document.getElementById('modal-wa-btn');
+  const modalLeadForm = document.getElementById('modal-lead-form');
+  const modalFormStatus = document.getElementById('modal-form-status');
+
+  const updateModalWhatsAppLink = (planName) => {
+    if (!modalWaBtn) return;
+    const chosen = planName || (modalPlanSelect ? modalPlanSelect.value : 'Shop-in-a-Box');
+    const msg = encodeURIComponent(`Hi Siddho team, I want to claim the 50% off ${chosen}`);
+    modalWaBtn.href = `https://wa.me/919933345387?text=${msg}`;
+  };
+
+  const openLeadModal = (planName) => {
+    if (!leadModal) return;
+    if (modalPlanSelect && planName) {
+      const hasOption = Array.from(modalPlanSelect.options).some(opt => opt.value === planName);
+      if (hasOption) modalPlanSelect.value = planName;
+    }
+    updateModalWhatsAppLink(planName);
+    leadModal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    const nameInput = document.getElementById('modal-name');
+    if (nameInput) setTimeout(() => nameInput.focus(), 50);
+  };
+
+  const closeLeadModal = () => {
+    if (!leadModal) return;
+    leadModal.hidden = true;
+    document.body.style.overflow = '';
+  };
+
+  document.querySelectorAll('.open-lead-modal').forEach((trigger) => {
+    trigger.addEventListener('click', () => {
+      openLeadModal(trigger.dataset.plan || 'Complete Shop-in-a-Box');
+    });
+  });
+
+  if (modalPlanSelect) {
+    modalPlanSelect.addEventListener('change', () => updateModalWhatsAppLink(modalPlanSelect.value));
+  }
+
+  if (leadModalClose) {
+    leadModalClose.addEventListener('click', closeLeadModal);
+  }
+
+  if (leadModal) {
+    leadModal.addEventListener('click', (e) => {
+      if (e.target === leadModal) closeLeadModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !leadModal.hidden) closeLeadModal();
+    });
+  }
+
+  if (modalLeadForm) {
+    modalLeadForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('modal-name').value.trim();
+      const phone = document.getElementById('modal-phone').value.trim().replace(/\s+/g, '');
+      const business = document.getElementById('modal-business').value.trim();
+      const plan = modalPlanSelect ? modalPlanSelect.value : 'Shop-in-a-Box';
+
+      const setModalStatus = (type, html) => {
+        if (!modalFormStatus) return;
+        modalFormStatus.innerHTML = html;
+        modalFormStatus.style.display = 'block';
+        modalFormStatus.style.color = type === 'error' ? '#f87171' : '#10b981';
+        modalFormStatus.style.background = type === 'error' ? 'rgba(248,113,113,0.08)' : 'rgba(16,185,129,0.08)';
+        modalFormStatus.style.border = type === 'error' ? '1px solid rgba(248,113,113,0.3)' : '1px solid rgba(16,185,129,0.3)';
+        modalFormStatus.style.padding = '12px 14px';
+        modalFormStatus.style.borderRadius = '10px';
+        modalFormStatus.style.marginTop = '14px';
+        modalFormStatus.style.fontSize = '0.9rem';
+      };
+
+      if (!name) {
+        setModalStatus('error', '⚠️ Please enter your name.');
+        return;
+      }
+      if (!/^\d{10}$/.test(phone)) {
+        setModalStatus('error', '⚠️ Please enter a valid 10-digit mobile number.');
+        return;
+      }
+
+      const now = new Date();
+      sendToGoogleSheets({
+        timestamp: now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' +
+          now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }),
+        name,
+        phone,
+        business: business || 'Not specified',
+        services: `Modal Lead: ${plan}`
+      });
+
+      setModalStatus('success', `<i class="fa-solid fa-circle-check"></i> Thank you, <strong>${name}</strong>! Our team will call you during Mon–Sat (10 AM – 6:30 PM) to set up your <strong>${plan}</strong>.`);
+      setTimeout(() => {
+        modalLeadForm.reset();
+      }, 1200);
     });
   }
 
@@ -564,13 +678,11 @@ document.addEventListener('DOMContentLoaded', () => {
   // =============================================
   const typewriterEl = document.getElementById('typewriter-text');
   const businessTypes = [
-    'Kiranas & Retail Shops',
+    'Retail & Kirana Shops',
+    'Hardware & Wholesalers',
+    'Pharmacies & Clinics',
+    'Coaching Centers & Services',
     'Restaurants & Sweet Shops',
-    'Clinics & Pharmacies',
-    'Distributors & Factories',
-    'Boutiques & Salons',
-    'Travel Agents & Services',
-    'Schools & Coaching Centres',
   ];
 
   if (typewriterEl) {

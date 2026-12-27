@@ -3278,3 +3278,535 @@ body.light-theme .booking-request-panel { background: #f8fbff; }
   .service-detail-meta { grid-template-columns: 1fr; }
 }
 
+
+
+/* =========================================================
+   Shop-in-a-Box Repositioning Styles (Pricing, Comparison, Industries, Modal)
+   ========================================================= */
+
+button.announcement-link {
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.inline-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  color: var(--primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Pricing Card Badges & Market Comparison */
+.save-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  padding: 4px 12px;
+  border-radius: 50px;
+  margin-bottom: 14px;
+  width: fit-content;
+}
+
+.market-compare-tag {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.04);
+  border-left: 3px solid #10b981;
+  padding: 6px 10px;
+  border-radius: 6px;
+  margin-bottom: 18px;
+}
+
+.market-compare-tag strong {
+  color: #10b981;
+}
+
+.plan-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.plan-wa-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #25d366;
+  text-decoration: none;
+  padding: 8px 12px;
+  border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+.plan-wa-link:hover {
+  background: rgba(37, 211, 102, 0.1);
+}
+
+/* Custom Add-Ons Strip */
+.addons-strip {
+  max-width: 1180px;
+  margin: 40px auto 0;
+  padding: 22px 26px;
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.addons-strip-label {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.addons-strip-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  flex: 1;
+  justify-content: flex-end;
+}
+
+.addon-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-glass);
+  font-size: 0.88rem;
+}
+
+.addon-chip strong {
+  color: var(--text-main);
+}
+
+.addon-chip span {
+  color: #10b981;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Competitor Comparison Table */
+.comparison-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-glass);
+  background: var(--bg-card);
+  box-shadow: var(--shadow-card);
+}
+
+.comparison-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border-glass);
+  font-size: 0.95rem;
+  vertical-align: middle;
+}
+
+.comparison-table thead th {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-main);
+}
+
+.comparison-table thead th small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.comparison-table tbody td:first-child {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.comparison-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.comparison-table .col-siddho {
+  background: rgba(0, 242, 254, 0.08);
+  border-left: 2px solid var(--primary);
+  border-right: 2px solid var(--primary);
+  color: var(--text-main);
+}
+
+.comparison-table thead th.col-siddho {
+  background: rgba(0, 242, 254, 0.14);
+  border-top: 2px solid var(--primary);
+  position: relative;
+}
+
+.rec-pill {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: var(--gradient-main);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 50px;
+  margin-bottom: 4px;
+}
+
+.td-sub {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.comparison-cta {
+  margin-top: 32px;
+}
+
+/* Industry Use-Cases 4-Card Grid */
+.industries-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.industry-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  padding: 30px 24px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.industry-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--border-glass-bright);
+  box-shadow: var(--shadow-glow);
+}
+
+.industry-card .card-icon {
+  margin-bottom: 18px;
+}
+
+.industry-card h3 {
+  font-size: 1.25rem;
+  margin-bottom: 10px;
+}
+
+.industry-card p {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+/* Lead Capture Modal */
+.lead-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(7, 9, 14, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.lead-modal-backdrop[hidden] {
+  display: none;
+}
+
+.lead-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #101624;
+  border: 1px solid var(--border-glass-bright);
+  border-radius: var(--radius-lg);
+  padding: 32px 28px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+}
+
+.lead-modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-main);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 1rem;
+}
+
+.lead-modal-header {
+  margin-bottom: 20px;
+}
+
+.lead-modal-header h3 {
+  font-size: 1.45rem;
+  margin-bottom: 6px;
+}
+
+.lead-modal-header p {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.modal-cta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.lead-modal-card .form-group {
+  margin-bottom: 14px;
+}
+
+.lead-modal-card label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.lead-modal-card input,
+.lead-modal-card select {
+  width: 100%;
+  padding: 11px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+/* Light Theme Overrides for New Sections */
+body.light-theme .market-compare-tag {
+  background: #f0fdf4;
+  color: #374151;
+}
+
+body.light-theme .market-compare-tag strong {
+  color: #059669;
+}
+
+body.light-theme .save-badge {
+  color: #047857;
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+body.light-theme .plan-wa-link {
+  color: #15803d;
+}
+
+body.light-theme .addons-strip,
+body.light-theme .comparison-table-wrap,
+body.light-theme .industry-card {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+body.light-theme .addon-chip {
+  background: #f8fafc;
+  border-color: rgba(15, 23, 42, 0.1);
+}
+
+body.light-theme .addon-chip strong {
+  color: #0f172a;
+}
+
+body.light-theme .addon-chip span {
+  color: #047857;
+}
+
+body.light-theme .comparison-table thead th {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+body.light-theme .comparison-table tbody td {
+  color: #334155;
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+body.light-theme .comparison-table tbody td:first-child {
+  color: #0f172a;
+}
+
+body.light-theme .comparison-table .col-siddho {
+  background: rgba(29, 78, 216, 0.06);
+  border-left-color: #1d4ed8;
+  border-right-color: #1d4ed8;
+  color: #0f172a;
+}
+
+body.light-theme .comparison-table thead th.col-siddho {
+  background: rgba(29, 78, 216, 0.12);
+  border-top-color: #1d4ed8;
+}
+
+body.light-theme .industry-card h3 {
+  color: #0f172a;
+}
+
+body.light-theme .industry-card p {
+  color: #4b5563;
+}
+
+body.light-theme .lead-modal-card {
+  background: #ffffff;
+  border-color: rgba(29, 78, 216, 0.25);
+  box-shadow: 0 25px 60px rgba(15, 23, 42, 0.2);
+}
+
+body.light-theme .lead-modal-close {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+body.light-theme .lead-modal-card input,
+body.light-theme .lead-modal-card select {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+body.light-theme .inline-link-btn {
+  color: #1d4ed8;
+}
+
+/* Responsive Breakpoints for New Sections */
+@media (max-width: 1024px) {
+  .industries-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .addons-strip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .addons-strip-items {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .industries-grid {
+    grid-template-columns: 1fr;
+  }
+  .lead-modal-card {
+    padding: 24px 18px;
+  }
+}
+
+/* Compact Contact Form & Dropdowns */
+.compact-form-wrapper {
+  padding: 28px 26px !important;
+}
+
+.compact-form-wrapper h3 {
+  margin-bottom: 16px;
+}
+
+.compact-form-wrapper .form-group {
+  margin-bottom: 14px;
+}
+
+.form-row-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.compact-form-wrapper select,
+.compact-form-wrapper input[type="date"] {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+body.light-theme .compact-form-wrapper select,
+body.light-theme .compact-form-wrapper input[type="date"] {
+  background: #f8fafc;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+.compact-form-wrapper .privacy-consent {
+  margin: 10px 0 16px;
+}
+
+@media (max-width: 640px) {
+  .form-row-2col {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* Balanced Footer Column Heights */
+.footer-action-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.footer-col ul li {
+  margin-bottom: 10px;
+}
